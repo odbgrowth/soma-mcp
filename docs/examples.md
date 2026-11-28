@@ -26,10 +26,10 @@ Add the server as a custom app with the server URL `https://<your-host>/mcp` and
 OAuth authentication (ChatGPT's settings have also called this a connector or a
 custom plug-in). Client registration with SOMA is automatic (Client ID Metadata
 Documents, or dynamic client registration for older clients), so nothing has to
-be set up on the SOMA or Auth0 side; sign in when asked. The app name must be
-unique in a ChatGPT workspace: while an earlier app still holds the name,
-creating a new one fails in ChatGPT itself, so pick another name or remove the
-old app first.
+be set up on the SOMA or Auth0 side; sign in when asked. As observed in
+November 2026, the app name must be unique in a ChatGPT workspace: while an
+earlier app still holds the name, creating a new one fails in ChatGPT itself,
+so pick another name or remove the old app first.
 
 ## 3. Cursor, VS Code and other editors
 

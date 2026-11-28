@@ -52,8 +52,11 @@ redirect URI is accepted only for a loopback host, and a client registered with
 `application_type: web` needs an `https` redirect URI on a non-loopback host.
 Within those rules a registered client may use the redirect URIs it registered
 (loopback ports may vary) and a client ID metadata document client the ones its
-document lists; the consent screen is what a user sees before an unknown client
-gets a token.
+document lists. A third kind of client needs no registration: one that sends
+the Auth0 application's own client ID, which FastMCP accepts for clients that
+skip registration. For that client any redirect URI that passes the scheme
+rules above is accepted. In all three cases the consent screen is what a user
+sees before an unknown client gets a token.
 
 Every client the proxy registers is a public client: the registration response
 carries `token_endpoint_auth_method: none` and no client secret, whatever method

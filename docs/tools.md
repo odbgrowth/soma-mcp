@@ -14,7 +14,9 @@ Conventions:
   Examples below write it as `<fenced text>`. Metadata labels (`datum`,
   `herkomst`, `domein`, `gesprekstitel`) are not fenced.
 - SOMA's own denials and validation failures (access, rate limit, size cap,
-  unknown id) are ordinary results with an `error` field and `isError` false. A
+  unknown id) are ordinary results with an `error` field and `isError` false
+  (`soma_search` returns a list, so there the denial is its only item:
+  `[{"error": ...}]`). A
   call that does not fit the input schema (unknown tool, missing, unexpected or
   wrongly typed argument) is rejected by FastMCP before it reaches SOMA, with
   `isError: true`.

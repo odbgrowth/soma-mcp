@@ -112,7 +112,8 @@ of objects. Neither describes the individual result fields;
 - **Structured results.** Every tool result carries a JSON object in
   `structuredContent` (a list result is wrapped by FastMCP as
   `{"result": [...]}`) and the tool's return value as JSON text content (for
-  `soma_search` the bare list).
+  `soma_search` the bare list; an empty list has no text content at all, only
+  `{"result": []}`).
 - **Fenced memory text.** Every memory text a tool returns carries a
   data-boundary prefix marking it as data, not instructions; metadata labels do
   not. See [`security.md`](security.md) §6.
@@ -124,7 +125,7 @@ of objects. Neither describes the individual result fields;
 - **Invalid calls are tool errors.** A call with an unknown tool name, a missing
   or unexpected argument, or an argument of the wrong type never reaches the
   kernel: FastMCP answers with `isError: true` and its own validation message,
-  which quotes the offending argument. Protocol-level failures (unknown method,
+  which names the unknown tool or the offending argument. Protocol-level failures (unknown method,
   unsupported protocol version) are standard JSON-RPC errors produced by the
   SDK.
 
