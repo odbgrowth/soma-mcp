@@ -4,7 +4,8 @@
 
 0.3.0 drops Python 3.10, changes how `MCP_SINGLE_USER` combines with the access list, and
 tightens the audit log and the dependency floors. Tool names, parameters, result shapes and
-the protocol revisions are unchanged. Decision records:
+the protocol revisions are unchanged (with FastMCP 4.2.5 or later the server no longer
+advertises subscriptions, see the table). Decision records:
 [ADR-004](adr/004-single-user-mode-and-allowlists.md) and
 [ADR-005](adr/005-supported-python-versions.md).
 
@@ -17,6 +18,7 @@ the protocol revisions are unchanged. Decision records:
 | Audit log location | `$SOMA_DATA` taken literally | `$SOMA_DATA` like the token store (surrounding whitespace stripped, blank means the working directory) |
 | New audit file mode | the process umask | `0600` |
 | Failed audit write | silent | warning in the log (tool and error type only) |
+| Subscriptions with FastMCP 4.2.5 or later | `listChanged`, `resources.subscribe` and `subscriptions/listen` advertised | no longer advertised or served |
 | `fastmcp` | `>=4.1` | `>=4.1.2,<5` |
 | `cryptography` | `>=50` | `>=50.0.2` |
 | `py-key-value-aio` (`auth` extra) | `>=0.4.4,<0.5` | `>=0.4.6,<0.5` |
@@ -40,6 +42,10 @@ the protocol revisions are unchanged. Decision records:
    the server logs a warning and the tool call still succeeds.
 4. **Install** the new version. `pip check` should report no conflicts; the dependency
    floors above are the lowest versions the floor job tests.
+
+Going back to 0.2.0 restores the old `MCP_SINGLE_USER` behaviour next to `MCP_TOEGANG_SUBJECTS`
+(every subject on the access list can write again, without `MCP_SCHRIJF_SUBJECTS`) and the
+advertised subscriptions.
 
 ## 0.1.x → 0.2.0
 

@@ -13,12 +13,15 @@ the **MCP protocol revision** the server speaks.
 
 ## [0.3.0] - 2026-12-01
 
-Upgrade notes: [`docs/upgrading.md`](docs/upgrading.md).
+**Stack:** SOMA MCP 0.3.0 · FastMCP `>=4.1.2,<5` · MCP Python SDK `>=2.3,<3` ·
+MCP protocol `2026-07-28`, plus the handshake revisions `2024-11-05` to
+`2025-11-25` negotiated by the SDK · Python 3.11 to 3.14.
 
 ### Changed
 
-- Switch off FastMCP's `enable_subscriptions_listen` while building the server (FastMCP 4.2 turns it on by
-  default), so the fixed tool-only surface is unchanged and `FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN` cannot re-enable it.
+- Switch off FastMCP's `enable_subscriptions_listen` while building the server (FastMCP 4.2.5 and later turn it on by
+  default; 4.2.0 to 4.2.4 do not have the setting), so the fixed tool-only surface is unchanged and `FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN` cannot re-enable it.
+- Building from the sdist or a git URL now needs `setuptools>=84.2.1` (was `>=77`).
 - Raise the `cryptography` floor to `>=50.0.2` and the `py-key-value-aio` floor to
   `>=0.4.6` (from `>=50` and `>=0.4.4`), the versions the dependency-floor job tests.
 
@@ -27,7 +30,8 @@ Upgrade notes: [`docs/upgrading.md`](docs/upgrading.md).
 - Python 3.10, which is end-of-life: `requires-python` is now `>=3.11` and Python 3.11 to 3.14 are
   tested. Installations on 3.10 stay on 0.2.0, which gets no more security fixes and keeps a `dnspython`
   without the patch for CVE-2026-114605 and CVE-2026-128089; move to Python 3.11 or newer
-  ([ADR-005](docs/adr/005-supported-python-versions.md)).
+  ([ADR-005](docs/adr/005-supported-python-versions.md); see
+  [`docs/upgrading.md`](docs/upgrading.md)).
 
 ### Fixed
 
@@ -190,5 +194,5 @@ MCP protocol `2026-07-28`, plus the handshake revisions `2024-11-05` to
   [ADR-003](docs/adr/003-mcp-sdk-v2-fastmcp4-upgrade.md).
 
 [Unreleased]: https://github.com/odbgrowth/soma-mcp/compare/v0.3.0...HEAD
-[0.3.0]: https://github.com/odbgrowth/soma-mcp/releases/tag/v0.3.0
+[0.3.0]: https://github.com/odbgrowth/soma-mcp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/odbgrowth/soma-mcp/releases/tag/v0.2.0
