@@ -13,6 +13,8 @@ the **MCP protocol revision** the server speaks.
 
 ### Changed
 
+- Drop Python 3.10, which is end-of-life: `requires-python` is now `>=3.11` and Python 3.11 to 3.14
+  are tested. Installations on 3.10 stay on 0.2.0 ([ADR-005](docs/adr/005-supported-python-versions.md)).
 - Switch off FastMCP's `enable_subscriptions_listen` while building the server (FastMCP 4.2 turns it on by
   default), so the fixed tool-only surface is unchanged and `FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN` cannot re-enable it.
 - Raise the `cryptography` floor to `>=50.0.2` and the `py-key-value-aio` floor to
@@ -29,6 +31,8 @@ the **MCP protocol revision** the server speaks.
 
 ### Security
 
+- The dependency-floor audit no longer ignores any advisory: on Python 3.11 the patched `dnspython` 2.9.x
+  resolves, so CVE-2026-114605 and CVE-2026-128089 are fixed there instead of ignored.
 - `MCP_SINGLE_USER=1` now applies only while `MCP_TOEGANG_SUBJECTS` is empty. With
   an access list and no `MCP_SCHRIJF_SUBJECTS`, nobody can write, update or delete
   any more (before, every subject on the access list could); set

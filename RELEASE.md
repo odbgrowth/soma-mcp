@@ -84,13 +84,13 @@ Open the PR as a draft and fill in the template. Before it is marked ready:
 
 ## 4. CI must be green
 
-All ten jobs of [`ci.yml`](.github/workflows/ci.yml) on the PR's last commit,
+All nine jobs of [`ci.yml`](.github/workflows/ci.yml) on the PR's last commit,
 by check name:
 
 - `Quality (lint, types, release metadata)`
-- `Python 3.10`, `Python 3.11`, `Python 3.12`, `Python 3.13`, `Python 3.14`
+- `Python 3.11`, `Python 3.12`, `Python 3.13`, `Python 3.14`
   (tests with the coverage gate)
-- `Dependency floor (Python 3.10, lowest direct versions)`
+- `Dependency floor (lowest Python, lowest direct versions)`
 - `Security (pip-audit, gitleaks)`
 - `Package (build, twine, clean wheel)`
 - `Integration (official MCP conformance suite)`
@@ -247,7 +247,7 @@ venv/bin/soma-mcp --version
 Check the release page: title, notes, the three assets (wheel, sdist and
 `SHA256SUMS`), and that the stack line matches the changelog.
 
-To rebuild the wheel yourself and compare it (Python 3.10 or newer, any pip:
+To rebuild the wheel yourself and compare it (Python 3.11 or newer, any pip:
 the first install puts the pinned pip into the virtualenv; run from an empty
 directory, in one shell):
 
@@ -314,7 +314,7 @@ this repository cannot enforce them.
 
 **`main` (configured 2026-10-13, ruleset "Main protection"):**
 
-- Required status checks: the ten check names in §4 (source: GitHub Actions),
+- Required status checks: the nine check names in §4 (source: GitHub Actions),
   with "require branches to be up to date". A pull request that renames, adds
   or removes a CI job updates this list in the same change window: a renamed
   job leaves every pull request waiting on a check that never reports. Pull
