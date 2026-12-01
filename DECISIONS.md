@@ -10,6 +10,8 @@ Accepted architecture decisions live in `docs/adr/`.
   one version source and tag-driven releases.
 - ADR-004 (accepted 2026-11-19): single-user mode applies only without an access
   allowlist; next to a configured one, a missing allowlist fails closed.
+- ADR-005 (accepted 2026-12-01): supported Python is 3.11 to 3.14; a version is dropped in a minor release
+  when it is end-of-life or a dependency stops shipping security fixes for it.
 - 2026-11-25: the announced surface stays fixed (nine tools, no prompts or resources); `subscriptions/listen` and
   its `listChanged`/`subscribe` announcements stay off, forced at build time regardless of environment. No ADR: the
   surface does not change.

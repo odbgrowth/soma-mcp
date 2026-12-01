@@ -18,6 +18,13 @@ the **MCP protocol revision** the server speaks.
 - Raise the `cryptography` floor to `>=50.0.2` and the `py-key-value-aio` floor to
   `>=0.4.6` (from `>=50` and `>=0.4.4`), the versions the dependency-floor job tests.
 
+### Removed
+
+- Python 3.10, which is end-of-life: `requires-python` is now `>=3.11` and Python 3.11 to 3.14 are
+  tested. Installations on 3.10 stay on 0.2.0, which gets no more security fixes and keeps a `dnspython`
+  without the patch for CVE-2026-114605 and CVE-2026-128089; move to Python 3.11 or newer
+  ([ADR-005](docs/adr/005-supported-python-versions.md)).
+
 ### Fixed
 
 - Documentation checked against the code and a running server, and corrected: tools carry a
@@ -29,6 +36,8 @@ the **MCP protocol revision** the server speaks.
 
 ### Security
 
+- The dependency-floor audit no longer ignores any advisory: on Python 3.11 the patched `dnspython` 2.9.x
+  resolves, so CVE-2026-114605 and CVE-2026-128089 are fixed there instead of ignored.
 - `MCP_SINGLE_USER=1` now applies only while `MCP_TOEGANG_SUBJECTS` is empty. With
   an access list and no `MCP_SCHRIJF_SUBJECTS`, nobody can write, update or delete
   any more (before, every subject on the access list could); set

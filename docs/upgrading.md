@@ -1,5 +1,18 @@
 # Upgrading
 
+## Python 3.10 → 3.11 (next release)
+
+Python 3.11 to 3.14 are supported; Python 3.10 is dropped
+([ADR-005](adr/005-supported-python-versions.md)). `pip` on 3.10 refuses the new
+version through `requires-python`. Move the runtime to Python 3.11 or newer. Staying on
+3.10 means staying on 0.2.0, which gets no more security fixes and keeps a `dnspython`
+without the patch for CVE-2026-114605 and CVE-2026-128089 (the patched versions need
+3.11).
+
+| | 0.2.0 | next release |
+|---|---|---|
+| Python | 3.10 to 3.14 | 3.11 to 3.14 |
+
 ## 0.1.x → 0.2.0
 
 0.2.0 moves the server to FastMCP 4 on the MCP Python SDK v2 and the MCP

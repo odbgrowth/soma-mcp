@@ -288,3 +288,48 @@ def test_serve_runs_a_custom_engine_with_the_same_defaults(captured_run, monkeyp
     assert built == [engine]
     assert captured_run[0]["host"] == "127.0.0.1"
     assert captured_run[0]["host_origin_protection"] is True
+
+
+def _ci_job(name: str) -> str:
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    match = re.search(rf"^  {re.escape(name)}:\n((?:    .*\n|\n)+)", workflow, re.MULTILINE)
+    assert match, f"job {name} not found in ci.yml"
+    return match.group(1)
+
+
+def _minor(version: str) -> tuple[int, int]:
+    major, minor = version.split(".")[:2]
+    return int(major), int(minor)
+
+
+def test_lowest_python_is_the_same_everywhere():
+    import tomllib
+
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    floor = re.fullmatch(r">=\s*(\d+\.\d+)", project["requires-python"])
+    assert floor, project["requires-python"]
+    classifiers = [
+        _minor(c.rsplit(" ", 1)[1])
+        for c in project["classifiers"]
+        if re.fullmatch(r"Programming Language :: Python :: 3\.\d+", c)
+    ]
+    matrix = re.search(r"^\s+python-version: \[(.*)\]$", _ci_job("tests"), re.MULTILINE)
+    assert matrix, "no python-version matrix in the tests job"
+    floor_job = re.search(
+        r'^\s+python-version: "(\d+\.\d+)"$', _ci_job("dependency-floor"), re.MULTILINE
+    )
+    assert floor_job, "no python-version in the dependency-floor job"
+    declared = re.search(
+        r'^  minimum_version: "(\d+\.\d+)"$',
+        (ROOT / "PROJECT.yaml").read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
+    assert declared, "no runtime.minimum_version in PROJECT.yaml"
+    lowest = {
+        "requires-python": _minor(floor.group(1)),
+        "classifiers": min(classifiers),
+        "tests matrix": min(_minor(v) for v in re.findall(r'"(\d+\.\d+)"', matrix.group(1))),
+        "dependency-floor": _minor(floor_job.group(1)),
+        "PROJECT.yaml": _minor(declared.group(1)),
+    }
+    assert len(set(lowest.values())) == 1, lowest

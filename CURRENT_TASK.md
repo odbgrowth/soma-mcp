@@ -1,25 +1,23 @@
 # Current task
 
-## Make the documentation match the code and a running server
+## Support Python 3.11 to 3.14 and drop the audit ignores
 
 This file does not authorize commit, push, merge, environment sync, tagging or
 deployment.
 
-- **Goal and scope:** every statement in the current documents (`README.md`,
-  `RELEASE.md`, `docs/`) holds against the code, the workflows and a server
-  running on the supported FastMCP range. Documentation and one script comment
-  only: no code, no test, no dependency, no release, no version bump.
+- **Goal and scope:** `requires-python`, classifiers, tool targets, the CI matrix
+  and the floor job move to Python 3.11 to 3.14, the floor audit ignores no
+  advisory, and the documents match ([ADR-005](docs/adr/005-supported-python-versions.md)).
+  No version bump, no tag, no release.
 - **Owner role and provider:** developer (Claude Code), with an independent
   reviewer pass before the PR leaves draft.
-- **Branch/worktree:** `claude/epic-euler-mmubba` (assigned by the session),
-  draft PR against `main`.
-- **Validation evidence:** `.devflows/verify` (the documentation tests included),
-  a wire probe against a local server on both protocol eras, and the same tool
-  listing on the FastMCP floor (4.1.2) and on 4.2.6; see the PR.
-- **Risks/unknowns:** two statements describe third-party products as observed
-  in November 2026 and age with them: the MCP Inspector's Node requirement and
-  the unique app name in ChatGPT.
-- **Next action and required approval:** draft PR; merge needs a separate
+- **Branch/worktree:** `claude-clients/zealous-goldberg-9r4ou5` (assigned by the
+  session), draft PR against `main`.
+- **Validation evidence:** `.devflows/verify`, the full test suite on Python 3.11,
+  and the floor job replayed on Python 3.11 with `pip-audit` and no ignores.
+- **Risks/unknowns:** the `main` ruleset lists the old check names; it changes in
+  the same window as the merge (`RELEASE.md`, "Repository settings").
+- **Next action and required approval:** push and draft PR; merge needs a separate
   approval.
 
 ## Delivery boundary

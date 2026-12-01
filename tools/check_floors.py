@@ -6,7 +6,7 @@
 Run in the dependency-floor CI job after `uv pip install --resolution
 lowest-direct`: printing the resolved versions is not proof, a mismatch must
 fail. Covers the runtime dependencies and the `auth` extra. Standard library
-only and Python 3.10 compatible (no tomllib), so it reads the two dependency
+only and without tomllib, so it reads the two dependency
 arrays itself, and only in the layout pyproject.toml uses: an array over
 several lines, one double-quoted requirement per line, comments allowed.
 Anything else is an error, so no dependency is ever skipped silently.
