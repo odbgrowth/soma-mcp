@@ -27,7 +27,12 @@ supported configuration and ties the project to an end-of-life interpreter.
 
 ## Consequences
 
-- Operators on Python 3.10 stay on 0.2.0, or move to Python 3.11 or newer.
+- Operators should move to Python 3.11 or newer. Staying on Python 3.10 means staying on 0.2.0,
+  which gets no more security fixes and keeps a `dnspython` without the patch for the two
+  advisories above.
 - The floor audit ignores nothing.
-- The check name of the floor job no longer names a Python version, so the lowest supported
-  Python is set in one place, the job's `python-version`.
+- The check name of the floor job no longer names a Python version, so it does not change
+  when the lowest supported Python does. `tests/test_release.py` fails when `requires-python`,
+  the classifiers, the tests matrix, the floor job's `python-version` and `PROJECT.yaml` name
+  different lowest versions.
+- This ADR changes the Python version compatibility point in ADR-003.

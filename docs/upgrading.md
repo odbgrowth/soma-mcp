@@ -3,9 +3,11 @@
 ## Python 3.10 → 3.11 (next release)
 
 Python 3.11 to 3.14 are supported; Python 3.10 is dropped
-([ADR-005](adr/005-supported-python-versions.md)). Operators on 3.10 stay on
-0.2.0 or move the runtime to 3.11 or newer; `pip` on 3.10 refuses the new
-version through `requires-python`.
+([ADR-005](adr/005-supported-python-versions.md)). `pip` on 3.10 refuses the new
+version through `requires-python`. Move the runtime to Python 3.11 or newer. Staying on
+3.10 means staying on 0.2.0, which gets no more security fixes and keeps a `dnspython`
+without the patch for CVE-2026-114605 and CVE-2026-128089 (the patched versions need
+3.11).
 
 | | 0.2.0 | next release |
 |---|---|---|

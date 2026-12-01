@@ -13,12 +13,17 @@ the **MCP protocol revision** the server speaks.
 
 ### Changed
 
-- Drop Python 3.10, which is end-of-life: `requires-python` is now `>=3.11` and Python 3.11 to 3.14
-  are tested. Installations on 3.10 stay on 0.2.0 ([ADR-005](docs/adr/005-supported-python-versions.md)).
 - Switch off FastMCP's `enable_subscriptions_listen` while building the server (FastMCP 4.2 turns it on by
   default), so the fixed tool-only surface is unchanged and `FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN` cannot re-enable it.
 - Raise the `cryptography` floor to `>=50.0.2` and the `py-key-value-aio` floor to
   `>=0.4.6` (from `>=50` and `>=0.4.4`), the versions the dependency-floor job tests.
+
+### Removed
+
+- Python 3.10, which is end-of-life: `requires-python` is now `>=3.11` and Python 3.11 to 3.14 are
+  tested. Installations on 3.10 stay on 0.2.0, which gets no more security fixes and keeps a `dnspython`
+  without the patch for CVE-2026-114605 and CVE-2026-128089; move to Python 3.11 or newer
+  ([ADR-005](docs/adr/005-supported-python-versions.md)).
 
 ### Fixed
 
