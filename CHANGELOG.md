@@ -11,6 +11,10 @@ the **MCP protocol revision** the server speaks.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-01
+
+Upgrade notes: [`docs/upgrading.md`](docs/upgrading.md).
+
 ### Changed
 
 - Switch off FastMCP's `enable_subscriptions_listen` while building the server (FastMCP 4.2 turns it on by
@@ -185,5 +189,6 @@ MCP protocol `2026-07-28`, plus the handshake revisions `2024-11-05` to
   [`docs/upgrading.md`](docs/upgrading.md),
   [ADR-003](docs/adr/003-mcp-sdk-v2-fastmcp4-upgrade.md).
 
-[Unreleased]: https://github.com/odbgrowth/soma-mcp/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/odbgrowth/soma-mcp/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/odbgrowth/soma-mcp/releases/tag/v0.3.0
 [0.2.0]: https://github.com/odbgrowth/soma-mcp/releases/tag/v0.2.0

@@ -1,17 +1,45 @@
 # Upgrading
 
-## Python 3.10 → 3.11 (next release)
+## 0.2.0 → 0.3.0
 
-Python 3.11 to 3.14 are supported; Python 3.10 is dropped
-([ADR-005](adr/005-supported-python-versions.md)). `pip` on 3.10 refuses the new
-version through `requires-python`. Move the runtime to Python 3.11 or newer. Staying on
-3.10 means staying on 0.2.0, which gets no more security fixes and keeps a `dnspython`
-without the patch for CVE-2026-114605 and CVE-2026-128089 (the patched versions need
-3.11).
+0.3.0 drops Python 3.10, changes how `MCP_SINGLE_USER` combines with the access list, and
+tightens the audit log and the dependency floors. Tool names, parameters, result shapes and
+the protocol revisions are unchanged. Decision records:
+[ADR-004](adr/004-single-user-mode-and-allowlists.md) and
+[ADR-005](adr/005-supported-python-versions.md).
 
-| | 0.2.0 | next release |
+### At a glance
+
+| | 0.2.0 | 0.3.0 |
 |---|---|---|
 | Python | 3.10 to 3.14 | 3.11 to 3.14 |
+| `MCP_SINGLE_USER=1` with `MCP_TOEGANG_SUBJECTS` set | every allowlist fails open: all subjects on the access list may write | single-user mode does not apply; write access needs `MCP_SCHRIJF_SUBJECTS` |
+| Audit log location | `$SOMA_DATA` taken literally | `$SOMA_DATA` like the token store (surrounding whitespace stripped, blank means the working directory) |
+| New audit file mode | the process umask | `0600` |
+| Failed audit write | silent | warning in the log (tool and error type only) |
+| `fastmcp` | `>=4.1` | `>=4.1.2,<5` |
+| `cryptography` | `>=50` | `>=50.0.2` |
+| `py-key-value-aio` (`auth` extra) | `>=0.4.4,<0.5` | `>=0.4.6,<0.5` |
+
+### Upgrade steps for an operator
+
+1. **Move to Python 3.11 or newer.** `pip` on 3.10 refuses 0.3.0 through
+   `requires-python`. Staying on 3.10 means staying on 0.2.0, which gets no more security
+   fixes and keeps a `dnspython` without the patch for CVE-2026-114605 and
+   CVE-2026-128089 (the patched versions need 3.11).
+2. **Check `MCP_SINGLE_USER` against `MCP_TOEGANG_SUBJECTS`.** `MCP_SINGLE_USER=1` now
+   applies only while `MCP_TOEGANG_SUBJECTS` is empty. With an access list and no
+   `MCP_SCHRIJF_SUBJECTS`, nobody can write, update or delete any more (0.2.0 let every
+   subject on the access list do so). Set `MCP_SCHRIJF_SUBJECTS` to the subjects that may
+   write. Without an access list nothing changes, and a write list without an access list
+   keeps its meaning: access is open, writing is limited to the listed subjects.
+3. **Check where the audit log lands.** `mcp_audit.jsonl` is resolved like the token
+   store's directory: `SOMA_DATA` with surrounding whitespace stripped, and a blank value
+   means the working directory. A new file is created owner-only
+   (`0600`); an existing file keeps its mode. A failed write no longer passes silently:
+   the server logs a warning and the tool call still succeeds.
+4. **Install** the new version. `pip check` should report no conflicts; the dependency
+   floors above are the lowest versions the floor job tests.
 
 ## 0.1.x → 0.2.0
 
