@@ -6,10 +6,8 @@
 Run in the dependency-floor CI job after `uv pip install --resolution
 lowest-direct`: printing the resolved versions is not proof, a mismatch must
 fail. Covers the runtime dependencies and the `auth` extra. Standard library
-only and without tomllib, so it reads the two dependency
-arrays itself, and only in the layout pyproject.toml uses: an array over
-several lines, one double-quoted requirement per line, comments allowed.
-Anything else is an error, so no dependency is ever skipped silently.
+only. A pyproject.toml without those two arrays, or an entry without a `>=`
+floor, is an error, so no dependency is ever skipped silently.
 """
 
 from __future__ import annotations
@@ -17,14 +15,10 @@ from __future__ import annotations
 import importlib.metadata
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
-KEY = re.compile(r"(dependencies|auth)\s*=(.*)")
-OPEN = re.compile(r"\s*\[\s*(?:#.*)?")
-CLOSE = re.compile(r"\s*\]\s*(?:#.*)?")
-BLANK = re.compile(r"\s*(?:#.*)?")
-ENTRY = re.compile(r'\s*"((?:[^"\\]|\\.)*)"\s*,?\s*(?:#.*)?')
 REQUIREMENT = re.compile(r"\s*([A-Za-z0-9_.-]+)\s*(?:\[[^\]]*\])?\s*([^;]*)")
 LOWER = re.compile(r">=\s*([0-9][^,\s]*)")
 
@@ -34,30 +28,12 @@ class FloorError(ValueError):
 
 
 def _requirements(text: str) -> list[str]:
-    """Requirement strings of the `dependencies` and `auth` arrays."""
-    lines = text.splitlines()
-    requirements: list[str] = []
-    for index, line in enumerate(lines):
-        key = KEY.fullmatch(line)
-        if key is None:
-            continue
-        name = key.group(1)
-        if OPEN.fullmatch(key.group(2)) is None:
-            raise FloorError(
-                f"{name}: write the array over several lines, one requirement per line")
-        for body in lines[index + 1:]:
-            if CLOSE.fullmatch(body):
-                break
-            if BLANK.fullmatch(body):
-                continue
-            entry = ENTRY.fullmatch(body)
-            if entry is None:
-                raise FloorError(f"{name}: unsupported entry {body.strip()!r} "
-                                 "(one double-quoted requirement per line)")
-            requirements.append(entry.group(1).replace('\\"', '"'))
-        else:
-            raise FloorError(f"{name}: the array is not closed")
-    return requirements
+    """Requirement strings of the `dependencies` array and the `auth` extra."""
+    try:
+        project = tomllib.loads(text)["project"]
+        return [*project["dependencies"], *project["optional-dependencies"]["auth"]]
+    except (tomllib.TOMLDecodeError, KeyError, TypeError) as exc:
+        raise FloorError(f"cannot read the dependency arrays: {exc!r}") from exc
 
 
 def declared_floors(pyproject: Path = PYPROJECT) -> dict[str, str]:

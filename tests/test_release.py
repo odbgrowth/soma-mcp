@@ -168,23 +168,16 @@ def test_floors_are_found_in_any_specifier_order_and_comments_are_ignored(tmp_pa
         "fastmcp": "4.1", "mcp": "2.3", "py-key-value-aio": "0.4.4"}
 
 
-def test_escaped_quotes_and_compact_keys_are_read(tmp_path):
-    pyproject = Path(tmp_path) / "pyproject.toml"
-    pyproject.write_text('dependencies=[\n    "mcp>=2.3 ; sys_platform != \\"win32\\"",\n]\n',
-                         encoding="utf-8")
-    assert check_floors.declared_floors(pyproject) == {"mcp": "2.3"}
-
-
-@pytest.mark.parametrize("layout", [
-    "dependencies = [\n    'cryptography',\n]\n",              # TOML literal string
-    'dependencies = ["mcp>=2.3,<3"]\n',                          # inline array
-    'dependencies = [\n    "mcp>=2.3", "fastmcp>=4.1",\n]\n',  # two entries on a line
-    'dependencies = [\n    "mcp>=2.3,<3",\n',                   # never closed
+@pytest.mark.parametrize("text", [
+    'dependencies = [\n    "mcp>=2.3,<3",\n]\n',                    # not under [project]
+    '[project]\ndependencies = [\n    "mcp>=2.3,<3",\n',            # never closed
+    '[project]\ndependencies = ["mcp>=2.3,<3"]\n[project.optional-dependencies]\ndev = []\n',
+    '[project.optional-dependencies]\nauth = ["mcp>=2.3,<3"]\n',    # no `dependencies`
 ])
-def test_an_unsupported_array_layout_fails_instead_of_skipping(tmp_path, layout):
+def test_an_unreadable_pyproject_fails_instead_of_skipping(tmp_path, text):
     pyproject = Path(tmp_path) / "pyproject.toml"
-    pyproject.write_text(layout, encoding="utf-8")
-    with pytest.raises(check_floors.FloorError):
+    pyproject.write_text(text, encoding="utf-8")
+    with pytest.raises(check_floors.FloorError, match="cannot read the dependency arrays"):
         check_floors.declared_floors(pyproject)
     assert check_floors.main(pyproject) == 1
 
@@ -325,11 +318,17 @@ def test_lowest_python_is_the_same_everywhere():
         re.MULTILINE,
     )
     assert declared, "no runtime.minimum_version in PROJECT.yaml"
+    build_floor = re.search(
+        r"--python-version (\d+\.\d+)",
+        (ROOT / ".github" / "requirements-build.txt").read_text(encoding="utf-8"),
+    )
+    assert build_floor, "no --python-version in the requirements-build.txt header"
     lowest = {
         "requires-python": _minor(floor.group(1)),
         "classifiers": min(classifiers),
         "tests matrix": min(_minor(v) for v in re.findall(r'"(\d+\.\d+)"', matrix.group(1))),
         "dependency-floor": _minor(floor_job.group(1)),
         "PROJECT.yaml": _minor(declared.group(1)),
+        "requirements-build.txt": _minor(build_floor.group(1)),
     }
     assert len(set(lowest.values())) == 1, lowest
