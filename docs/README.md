@@ -44,7 +44,7 @@ Running the server yourself: the top-level [`README.md`](../README.md).
 | [`auth.md`](auth.md) | OAuth 2.1 through Auth0, subjects, read and write allowlists, token storage. |
 | [`security.md`](security.md) | Threat model and the controls that implement it, operator checklist. |
 | [`examples.md`](examples.md) | Connecting from Claude, ChatGPT, editors, the Inspector and the Python SDK. |
-| [`upgrading.md`](upgrading.md) | Upgrade notes per release, starting with 0.1.x → 0.2.0. |
+| [`upgrading.md`](upgrading.md) | Upgrade notes per release, 0.1.x → 0.2.0 and 0.2.0 → 0.3.0. |
 | [`../RELEASE.md`](../RELEASE.md) | How a version is tagged, built, attested and released. |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | What changed in each release. |
 | [`adr/`](adr/) | Architecture decision records ([ADR-003](adr/003-mcp-sdk-v2-fastmcp4-upgrade.md): MCP SDK v2, FastMCP 4, 2026-07-28). |
