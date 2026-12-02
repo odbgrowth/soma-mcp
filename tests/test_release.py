@@ -318,11 +318,17 @@ def test_lowest_python_is_the_same_everywhere():
         re.MULTILINE,
     )
     assert declared, "no runtime.minimum_version in PROJECT.yaml"
+    build_floor = re.search(
+        r"--python-version (\d+\.\d+)",
+        (ROOT / ".github" / "requirements-build.txt").read_text(encoding="utf-8"),
+    )
+    assert build_floor, "no --python-version in the requirements-build.txt header"
     lowest = {
         "requires-python": _minor(floor.group(1)),
         "classifiers": min(classifiers),
         "tests matrix": min(_minor(v) for v in re.findall(r'"(\d+\.\d+)"', matrix.group(1))),
         "dependency-floor": _minor(floor_job.group(1)),
         "PROJECT.yaml": _minor(declared.group(1)),
+        "requirements-build.txt": _minor(build_floor.group(1)),
     }
     assert len(set(lowest.values())) == 1, lowest
