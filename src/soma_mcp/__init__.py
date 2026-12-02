@@ -18,7 +18,7 @@ __all__ = ["Engine", "InMemoryEngine", "Kernel", "__version__", "build_server", 
 # The single version source: pyproject.toml reads it (setuptools dynamic
 # version), the MCP server advertises it as serverInfo.version, and release tags
 # must be exactly f"v{__version__}" (tools/check_release.py enforces that).
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 
 def __getattr__(name: str) -> Any:  # PEP 562 lazy import, avoids importing FastMCP eagerly
