@@ -67,8 +67,8 @@ jobs:
           fi
 
   tests:
-    # Keep every job's check name stable: the main ruleset requires all ten by
-    # name (RELEASE.md §4), "Python 3.10" ... "Python 3.14" included. A renamed
+    # Keep every job's check name stable: the main ruleset requires all nine by
+    # name (RELEASE.md §4), "Python 3.11" ... "Python 3.14" included. A renamed
     # job leaves pull requests waiting on a check that never reports.
     name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-24.04
@@ -76,7 +76,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,7 +97,7 @@ jobs:
         run: python -m pytest --cov --cov-report=term-missing
 
   dependency-floor:
-    name: Dependency floor (Python 3.10, lowest direct versions)
+    name: Dependency floor (lowest Python, lowest direct versions)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -106,7 +106,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.10"
+          python-version: "3.11"
       - name: Install CI tools
         run: python -m pip install -r .github/requirements-ci.txt
       # The oldest Python with the oldest versions pyproject.toml admits for
@@ -121,13 +121,9 @@ jobs:
         run: .venv-floor/bin/python tools/check_floors.py
       - name: Pytest at the floors
         run: .venv-floor/bin/python -m pytest -q
-      # No patched dnspython exists for Python 3.10 (2.9.x needs 3.11), so these
-      # two advisories are ignored here only (2026-11-19). Remove both flags
-      # when Python 3.10 is dropped. The runtime audit in `security` ignores nothing.
       - name: Audit the floors
         run: |
           python -m pip_audit --strict --no-deps --disable-pip --progress-spinner off \
-            --ignore-vuln CVE-2026-114605 --ignore-vuln CVE-2026-128089 \
             -r floor-requirements.txt
 
   security:

@@ -1,26 +1,24 @@
 # Current task
 
-## Make the documentation match the code and a running server
+## Prepare the release pull request for 0.3.0
 
 This file does not authorize commit, push, merge, environment sync, tagging or
 deployment.
 
-- **Goal and scope:** every statement in the current documents (`README.md`,
-  `RELEASE.md`, `docs/`) holds against the code, the workflows and a server
-  running on the supported FastMCP range. Documentation and one script comment
-  only: no code, no test, no dependency, no release, no version bump.
-- **Owner role and provider:** developer (Claude Code), with an independent
-  reviewer pass before the PR leaves draft.
-- **Branch/worktree:** `claude/epic-euler-mmubba` (assigned by the session),
-  draft PR against `main`.
-- **Validation evidence:** `.devflows/verify` (the documentation tests included),
-  a wire probe against a local server on both protocol eras, and the same tool
-  listing on the FastMCP floor (4.1.2) and on 4.2.6; see the PR.
-- **Risks/unknowns:** two statements describe third-party products as observed
-  in November 2026 and age with them: the MCP Inspector's Node requirement and
-  the unique app name in ChatGPT.
-- **Next action and required approval:** draft PR; merge needs a separate
-  approval.
+- **Goal and scope:** the release pull request content for 0.3.0 per `RELEASE.md` section 2:
+  `__version__`, a dated `CHANGELOG.md` section (release date 2026-12-01), and the
+  `docs/upgrading.md` section 0.2.0 to 0.3.0. 0.3.0 is a minor release: changed
+  configuration semantics ([ADR-004](docs/adr/004-single-user-mode-and-allowlists.md)) and the
+  dropped Python 3.10 ([ADR-005](docs/adr/005-supported-python-versions.md)). No tag, no push, no merge.
+- **Owner role and provider:** developer (Claude Code), with an independent reviewer pass
+  before the PR leaves draft.
+- **Branch/worktree:** `claude-clients/zealous-goldberg-9r4ou5` (assigned by the
+  session), draft PR against `main`.
+- **Validation evidence:** `.devflows/verify`, `python3 .devflows/run.py package` and
+  `tools/check_release.py --tag v0.3.0`.
+- **Risks/unknowns:** the tag and the Release follow only after merge and a separate approval.
+- **Next action and required approval:** push and draft PR; merge and the tag each need a
+  separate approval.
 
 ## Delivery boundary
 

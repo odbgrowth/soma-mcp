@@ -4,7 +4,7 @@
 Protocol.**
 
 [![CI](https://github.com/odbgrowth/soma-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/odbgrowth/soma-mcp/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](pyproject.toml)
+[![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)](pyproject.toml)
 [![MCP protocol](https://img.shields.io/badge/MCP-2026--07--28-blue)](https://modelcontextprotocol.io/specification/2026-07-28)
 [![Release](https://img.shields.io/github/v/release/odbgrowth/soma-mcp?sort=semver)](https://github.com/odbgrowth/soma-mcp/releases)
 [![License](https://img.shields.io/badge/license-Apache--2.0-green)](LICENSE)
@@ -52,11 +52,11 @@ is shared with the whole ecosystem; the substrate stays yours.
 
 | Component | Version |
 |---|---|
-| SOMA MCP | `0.2.0` ([changelog](CHANGELOG.md)) |
+| SOMA MCP | `0.3.0` ([changelog](CHANGELOG.md)) |
 | FastMCP | `>=4.1.2,<5` ([PrefectHQ/fastmcp](https://github.com/PrefectHQ/fastmcp)) |
 | MCP Python SDK | `>=2.3,<3` ([modelcontextprotocol/python-sdk](https://github.com/modelcontextprotocol/python-sdk)) |
 | MCP protocol | **2026-07-28**, plus the handshake revisions 2024-11-05, 2025-03-26, 2025-06-18 and 2025-11-25, negotiated per request by the SDK |
-| Python | 3.10, 3.11, 3.12, 3.13, 3.14 |
+| Python | 3.11, 3.12, 3.13, 3.14 |
 | Transport | Streamable HTTP at `/mcp` |
 
 `soma-mcp --version` prints the exact versions installed. What is tested and
@@ -179,7 +179,7 @@ pip install -e ".[dev,auth]"
 python3 .devflows/run.py package   # build sdist and wheel, twine check
 ```
 
-CI runs the same gates on Python 3.10 to 3.14, the declared dependency floors,
+CI runs the same gates on Python 3.11 to 3.14, the declared dependency floors,
 pip-audit, gitleaks, a clean-wheel smoke test and the applicable scenarios of
 the official MCP conformance suite. Releases are tag-driven and documented in
 [`RELEASE.md`](RELEASE.md); upgrade notes live in
