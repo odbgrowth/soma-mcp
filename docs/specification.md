@@ -63,7 +63,7 @@ handshake.
 SOMA's surface is **tools**: nine tools, listed by `tools/list`. FastMCP also
 advertises its framework defaults, which SOMA leaves empty or unused.
 `build_server` switches FastMCP's `enable_subscriptions_listen` setting off
-while it creates the server (FastMCP 4.2 turns it on by default, and
+while it creates the server (FastMCP 4.2.5 and later turn it on by default, and
 `FASTMCP_ENABLE_SUBSCRIPTIONS_LISTEN` cannot re-enable it), so the announced
 surface is the same across the supported FastMCP range:
 

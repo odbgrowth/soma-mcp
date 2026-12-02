@@ -93,7 +93,7 @@ async def test_operator_cannot_enable_subscriptions_listen(local_mode, monkeypat
 
 
 @pytest.mark.skipif(not hasattr(fastmcp.settings, server.SUBSCRIPTIONS_SETTING),
-                    reason="this FastMCP has no subscriptions-listen setting (before 4.2)")
+                    reason="this FastMCP has no subscriptions-listen setting (before 4.2.5)")
 @pytest.mark.parametrize("previous", [True, False])
 def test_build_server_restores_subscriptions_setting(local_mode, monkeypatch, previous):
     monkeypatch.setattr(fastmcp.settings, server.SUBSCRIPTIONS_SETTING, previous)

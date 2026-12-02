@@ -53,7 +53,7 @@ if TYPE_CHECKING:
 log = logging.getLogger("soma_mcp")
 
 SERVER_NAME = "SOMA"
-# FastMCP >= 4.2 announces listChanged/subscribe by default; the surface is fixed.
+# FastMCP >= 4.2.5 announces listChanged/subscribe by default; the surface is fixed.
 SUBSCRIPTIONS_SETTING = "enable_subscriptions_listen"
 
 
