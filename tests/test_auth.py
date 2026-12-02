@@ -6,6 +6,7 @@ real FastMCP Auth0Provider is constructed with SOMA's arguments (catching any
 signature drift in a FastMCP upgrade) without network access.
 """
 
+import hashlib
 import logging
 import os
 import stat as stat_module
@@ -104,6 +105,8 @@ async def test_token_store_file_names_are_pinned(tmp_path):
     store = server._token_storage(_storage(tmp_path))
     await store.put(key="https://claude.ai/oauth/mcp-oauth-client-metadata",
                     collection="mcp-oauth-proxy-clients", value={"client": "c"})
+    await store.put(key=hashlib.sha256(b"refresh-token").hexdigest(),
+                    collection="mcp-refresh-tokens", value={"refresh": "r"})
 
     root = Path(tmp_path) / TOKEN_STORE_DIRNAME
     on_disk = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
@@ -111,6 +114,9 @@ async def test_token_store_file_names_are_pinned(tmp_path):
         "S_mcp_oauth_proxy_clients-4db71f6a-info.json",
         "S_mcp_oauth_proxy_clients-4db71f6a/"
         "S_https_claude_ai_oauth_mcp_oauth_client_metadata-87035c02.json",
+        "S_mcp_refresh_tokens-9a3839fb-info.json",
+        "S_mcp_refresh_tokens-9a3839fb/"
+        "0eb17643d4e9261163783a420859c92c7d212fa9624106a12b510afbec266120.json",
     ]
 
 
