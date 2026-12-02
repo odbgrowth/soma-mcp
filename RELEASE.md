@@ -244,6 +244,8 @@ venv/bin/pip install "soma_mcp-$VERSION-py3-none-any.whl"
 venv/bin/soma-mcp --version
 ```
 
+The install needs Python 3.11 or newer: pip on 3.10 refuses the wheel.
+
 Check the release page: title, notes, the three assets (wheel, sdist and
 `SHA256SUMS`), and that the stack line matches the changelog.
 
