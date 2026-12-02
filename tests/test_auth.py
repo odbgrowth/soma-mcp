@@ -99,6 +99,22 @@ async def test_token_store_is_encrypted_at_rest_and_survives_restart(tmp_path):
 
 
 @pytest.mark.anyio
+async def test_token_store_file_names_are_pinned(tmp_path):
+    """A py-key-value-aio release that renames these files makes every stored token unfindable."""
+    store = server._token_storage(_storage(tmp_path))
+    await store.put(key="https://claude.ai/oauth/mcp-oauth-client-metadata",
+                    collection="mcp-oauth-proxy-clients", value={"client": "c"})
+
+    root = Path(tmp_path) / TOKEN_STORE_DIRNAME
+    on_disk = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
+    assert on_disk == [
+        "S_mcp_oauth_proxy_clients-4db71f6a-info.json",
+        "S_mcp_oauth_proxy_clients-4db71f6a/"
+        "S_https_claude_ai_oauth_mcp_oauth_client_metadata-87035c02.json",
+    ]
+
+
+@pytest.mark.anyio
 async def test_wrong_key_reads_as_missing_never_as_plaintext(tmp_path):
     first = server._token_storage(_storage(tmp_path))
     await first.put(key="client", collection="clients", value={"token": "t"})
