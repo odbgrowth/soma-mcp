@@ -15,3 +15,5 @@ Accepted architecture decisions live in `docs/adr/`.
 - 2026-11-25: the announced surface stays fixed (nine tools, no prompts or resources); `subscriptions/listen` and
   its `listChanged`/`subscribe` announcements stay off, forced at build time regardless of environment. No ADR: the
   surface does not change.
+- 2026-12-02: `py-key-value-aio` `<0.6` is allowed in the `auth` extra without an ADR: the store class, the V1 file
+  naming, the Fernet wrapper and the format on disk are unchanged (see ADR-003); a test pins the file names.

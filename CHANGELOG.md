@@ -11,6 +11,12 @@ the **MCP protocol revision** the server speaks.
 
 ## [Unreleased]
 
+### Changed
+
+- The `auth` extra now allows `py-key-value-aio` 0.5 (`>=0.4.6,<0.6`). The token store format on disk is unchanged
+  and tested in both directions: entries written with 0.4.6 are read with 0.5.0 and the other way round, and a test
+  pins the exact file names.
+
 ## [0.3.0] - 2026-12-01
 
 **Stack:** SOMA MCP 0.3.0 · FastMCP `>=4.1.2,<5` · MCP Python SDK `>=2.3,<3` ·
