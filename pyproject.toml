@@ -33,7 +33,7 @@ classifiers = [
 # cryptography is used on every OAuth path (JWT verification, Fernet stores);
 # the 50 series is the first without known advisories (pip-audit, 2026-10).
 dependencies = [
-    "cryptography>=50.0.2",
+    "cryptography>=51.0.1",
     "fastmcp>=4.1.2,<5",
     "mcp>=2.3,<3",
 ]
