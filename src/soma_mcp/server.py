@@ -43,7 +43,7 @@ from .config import (
     load_auth_config,
 )
 from .engine import Engine, InMemoryEngine
-from .instructions import ANNOTATIONS, build_instructions
+from .instructions import ANNOTATIONS, TITLES, build_instructions
 from .kernel import Kernel, single_user
 
 if TYPE_CHECKING:
@@ -236,23 +236,23 @@ def build_server(engine: Engine | None = None) -> FastMCP:
         if previous is not None:
             setattr(fastmcp_settings, SUBSCRIPTIONS_SETTING, previous)
 
-    @mcp.tool(annotations=ANNOTATIONS["soma_search"])
+    @mcp.tool(title=TITLES["soma_search"], annotations=ANNOTATIONS["soma_search"])
     def soma_search(query: str, limit: int = 15) -> list[dict[str, Any]]:
         """Search SOMA memory. Returns filtered chunks with metadata."""
         return kernel.search(_subject(), query, limit)
 
-    @mcp.tool(annotations=ANNOTATIONS["soma_get"])
+    @mcp.tool(title=TITLES["soma_get"], annotations=ANNOTATIONS["soma_get"])
     def soma_get(id: str) -> dict[str, Any]:
         """Fetch one chunk from SOMA by id."""
         return kernel.get(_subject(), id)
 
-    @mcp.tool(annotations=ANNOTATIONS["soma_debug"])
+    @mcp.tool(title=TITLES["soma_debug"], annotations=ANNOTATIONS["soma_debug"])
     def soma_debug(query: str, limit: int = 25) -> dict[str, Any]:
         """Diagnostics: retrieval per stage. Stage 1 = raw search, stage 2 =
         after relevance filtering. limit bounds both lists."""
         return kernel.debug(_subject(), query, limit)
 
-    @mcp.tool(annotations=ANNOTATIONS["soma_context"])
+    @mcp.tool(title=TITLES["soma_context"], annotations=ANNOTATIONS["soma_context"])
     def soma_context(question: str, max_tokens: int = 30000, deep: bool = False
                      ) -> dict[str, Any]:
         """Full retrieval pipeline for a question: decomposition into sub-questions,
@@ -264,7 +264,7 @@ def build_server(engine: Engine | None = None) -> FastMCP:
         when the normal answer looks incomplete (slower; finds what round one missed)."""
         return kernel.context(_subject(), question, max_tokens, deep)
 
-    @mcp.tool(annotations=ANNOTATIONS["soma_whoami"])
+    @mcp.tool(title=TITLES["soma_whoami"], annotations=ANNOTATIONS["soma_whoami"])
     def soma_whoami() -> dict[str, Any]:
         """Identity of the current token: subject, client and scopes. Use the
         subject to configure MCP_TOEGANG_SUBJECTS (instance owner) or
@@ -276,21 +276,21 @@ def build_server(engine: Engine | None = None) -> FastMCP:
         return {"subject": _token_subject(token), "client_id": token.client_id,
                 "scopes": token.scopes, "expires_at": str(token.expires_at)}
 
-    @mcp.tool(annotations=ANNOTATIONS["soma_write"])
+    @mcp.tool(title=TITLES["soma_write"], annotations=ANNOTATIONS["soma_write"])
     def soma_write(text: str) -> dict[str, Any]:
         """Add a new note to SOMA. Returns the number of chunks stored. Only for
         facts/memories — feedback goes via soma_feedback, and correcting an
         existing note via soma_update (prevents duplicates)."""
         return kernel.write(_subject(), text)
 
-    @mcp.tool(annotations=ANNOTATIONS["soma_update"])
+    @mcp.tool(title=TITLES["soma_update"], annotations=ANNOTATIONS["soma_update"])
     def soma_update(base_id: str, new_text: str) -> dict[str, Any]:
         """Overwrite an existing note with new text — use this for corrections
         instead of adding another note (prevents duplicates). base_id e.g.
         note-ref-0001. Chunk ids change."""
         return kernel.update(_subject(), base_id, new_text)
 
-    @mcp.tool(annotations=ANNOTATIONS["soma_feedback"])
+    @mcp.tool(title=TITLES["soma_feedback"], annotations=ANNOTATIONS["soma_feedback"])
     def soma_feedback(question: str, verdict: str, answer: str = "", comment: str = "",
                       causes: list[str] | None = None,
                       source_ids: list[str] | None = None) -> dict[str, Any]:
@@ -301,7 +301,7 @@ def build_server(engine: Engine | None = None) -> FastMCP:
         return kernel.feedback(_subject(), question, verdict, answer, comment,
                                causes, source_ids)
 
-    @mcp.tool(annotations=ANNOTATIONS["soma_delete"])
+    @mcp.tool(title=TITLES["soma_delete"], annotations=ANNOTATIONS["soma_delete"])
     def soma_delete(base_id: str, confirm: bool = False) -> dict[str, Any]:
         """Delete a note (all its chunks) by base id, e.g. note-ref-0002.
         Safety valve: without confirm=true you get only a preview — review it with

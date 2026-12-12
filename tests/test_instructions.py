@@ -13,7 +13,7 @@ import re
 import pytest
 from mcp.types import ToolAnnotations
 
-from soma_mcp.instructions import ANNOTATIONS, GROUPS, TEXT, VERSION, build_instructions
+from soma_mcp.instructions import ANNOTATIONS, GROUPS, TEXT, TITLES, VERSION, build_instructions
 
 ALL_GROUP_TOOLS = set().union(*GROUPS.values())
 
@@ -49,6 +49,22 @@ def test_annotations_cover_exactly_the_registered_tools():
         f"ANNOTATIONS keys in instructions.py ({sorted(ANNOTATIONS)}) -- update "
         "src/soma_mcp/instructions.py"
     )
+
+
+def test_titles_cover_exactly_the_registered_tools():
+    registered = _registered_tool_names()
+    assert registered == set(TITLES), (
+        f"tools registered in server.py ({sorted(registered)}) do not match "
+        f"TITLES keys in instructions.py ({sorted(TITLES)}) -- update "
+        "src/soma_mcp/instructions.py"
+    )
+
+
+@pytest.mark.parametrize("tool", sorted(ANNOTATIONS))
+def test_every_title_is_short_and_distinct(tool):
+    title = TITLES[tool]
+    assert title == title.strip() and 0 < len(title) <= 40
+    assert list(TITLES.values()).count(title) == 1
 
 
 def test_groups_and_annotations_agree():
@@ -120,6 +136,7 @@ def test_server_instructions_and_tool_annotations_match(monkeypatch):
     mcp = build_server()
     assert mcp.instructions == build_instructions()
 
+    assert {t.name: t.title for t in _registered_tools()} == TITLES
     by_name = {t.name: t.annotations for t in _registered_tools()}
     assert set(by_name) == set(ANNOTATIONS)
     for name, expected in ANNOTATIONS.items():

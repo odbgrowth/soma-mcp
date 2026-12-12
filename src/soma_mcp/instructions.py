@@ -53,6 +53,20 @@ ANNOTATIONS: dict[str, ToolAnnotations] = {
                                    idempotent_hint=True, open_world_hint=False),
 }
 
+# Human-readable tool titles, published as `title` in tools/list. Directory
+# listings require one per tool; the drift tests fail on a tool without one.
+TITLES: dict[str, str] = {
+    "soma_search": "Search memory",
+    "soma_get": "Get memory chunk",
+    "soma_debug": "Debug retrieval",
+    "soma_context": "Get memory context",
+    "soma_whoami": "Show my identity",
+    "soma_write": "Save note",
+    "soma_update": "Update note",
+    "soma_feedback": "Give feedback",
+    "soma_delete": "Delete note",
+}
+
 # Server instructions: DiscoverResult.instructions on 2026-07-28 connections,
 # InitializeResult.instructions on handshake-era ones. Kept short and dense:
 # clients differ in how much of this they surface (see docs/compliance.md), so
