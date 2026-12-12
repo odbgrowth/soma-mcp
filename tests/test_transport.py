@@ -29,7 +29,7 @@ from mcp.types.version import LATEST_HANDSHAKE_VERSION, LATEST_MODERN_VERSION
 import soma_mcp
 from soma_mcp import server
 from soma_mcp.engine import InMemoryEngine
-from soma_mcp.instructions import ANNOTATIONS, build_instructions
+from soma_mcp.instructions import ANNOTATIONS, TITLES, build_instructions
 from soma_mcp.kernel import _DATA_BOUNDARY
 
 pytestmark = [pytest.mark.integration, pytest.mark.anyio]
@@ -107,6 +107,7 @@ async def test_tools_list_schemas_and_annotations(local_mode, mode, protocol):
         tools = {tool.name: tool for tool in await client.list_tools()}
     assert set(tools) == set(ANNOTATIONS)
     for name, tool in tools.items():
+        assert tool.title == TITLES[name]
         assert tool.input_schema["type"] == "object"
         assert tool.description
         assert tool.annotations == ANNOTATIONS[name]
@@ -222,6 +223,16 @@ async def test_wire_annotations_match_declared_hints(local_mode, serve_http):
     for name, expected in ANNOTATIONS.items():
         hints = expected.model_dump(by_alias=True, exclude_none=True, mode="json")
         assert wire_tools[name]["annotations"] == hints
+
+
+@pytest.mark.parametrize(("mode", "protocol"), ERAS)
+async def test_wire_titles_match_declared_titles(local_mode, serve_http, mode, protocol):
+    http = serve_http(server.build_server())
+    async with SDKClient(http.url, mode=mode) as client:
+        assert client.protocol_version == protocol
+        await client.list_tools()
+    wire_tools = _wire_tools(http.bodies)
+    assert {name: tool.get("title") for name, tool in wire_tools.items()} == TITLES
 
 
 async def test_authenticated_subject_reaches_the_allowlist(monkeypatch, serve_http):
