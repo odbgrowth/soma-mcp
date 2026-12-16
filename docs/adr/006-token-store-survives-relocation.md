@@ -41,5 +41,5 @@ SOMA deletes rather than rewrites: it does not write the upstream file format it
 - Moving or restoring the data directory keeps every registered client and issued token.
 - The store format on disk, the sanitization strategies, the encryption and the 0700
   ownership checks are unchanged (see ADR-003).
-- A test moves a populated store to a new directory and reads every entry back; another
-  proves an unmoved store is left untouched.
+- A test moves a store to a new directory and reads its entry back; another proves an
+  unmoved store is left untouched.
