@@ -17,6 +17,11 @@ the **MCP protocol revision** the server speaks.
   and tested in both directions: entries written with 0.4.6 are read with 0.5.0 and the other way round, and a test
   pins the exact file names.
 
+### Fixed
+
+- A moved data directory no longer breaks the OAuth token store: collection info files that still point at the old
+  location are removed at startup and recreated, so stored entries stay readable.
+
 ## [0.3.0] - 2026-12-01
 
 **Stack:** SOMA MCP 0.3.0 · FastMCP `>=4.1.2,<5` · MCP Python SDK `>=2.3,<3` ·
