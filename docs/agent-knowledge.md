@@ -1,30 +1,27 @@
-# Agent-kennis SOMA MCP
+# Agent knowledge for SOMA MCP
 
-Opgebouwde projectkennis voor elke agent (Claude Code, Codex, lokale modellen). De herkomst is
-de Claude-memory van de oude laptop, omgezet op 5 oktober 2026. Bij een conflict gaan de code,
-`AGENTS.md`, `CLAUDE.md` en de ADR's (`docs/adr/`) voor. Deze repository is publiek: alleen
-kennis die hier veilig te delen is staat in dit bestand.
+Project knowledge collected for every agent (Claude Code, Codex, local models). It comes from
+the Claude memory of an earlier workstation, converted on 5 October 2026. On a conflict, the code,
+`AGENTS.md`, `CLAUDE.md` and the ADRs (`docs/adr/`) take precedence. This repository is public:
+this file holds only knowledge that is safe to share here.
 
-## Werkafspraken en regels
+## Working agreements and rules
 
-- **Publieke grens.** Deze repo is de enige goedgekeurde publieke SOMA-repository. De memory van dit
-  project ging grotendeels over interne infrastructuur en tenantdata. Die kennis hoort niet in een
-  publieke repo en is hier bewust weggelaten; ze staat in de privé-repo's van het SOMA-project
-  (zie de PR-beschrijving). Voeg hier nooit interne infra, tenantdata of klantgegevens toe
-  (zie "Repository privacy" in `AGENTS.md`).
-- **Sandbox-weigeringen niet omzeilen.** Als de classifier van de sandbox een destructief commando
-  (bijvoorbeeld het wissen van data op een remote host) of een tool-aanroep weigert, probeer dan niet
-  hetzelfde commando via een andere tool. Leg uit wat je wilde doen en geef de gebruiker het exacte
-  commando (26 augustus 2026).
+- **Public boundary.** This repository is the only approved public SOMA repository. Most of this
+  project's memory was about internal infrastructure and tenant data. That knowledge does not belong
+  in a public repository and was deliberately left out; it lives in the private repositories of the
+  SOMA project. Never add internal infrastructure, tenant data or customer data here
+  (see "Repository privacy" in `AGENTS.md`).
+- **Do not work around sandbox refusals.** When the sandbox classifier refuses a destructive command
+  (for example deleting data on a remote host) or a tool call, do not retry the same command through
+  another tool. Explain what you meant to do and give the user the exact command (26 August 2026).
 
-## Valkuilen en lessen
+## Pitfalls and lessons
 
-- **Gedeelde JSON-statebestanden van een draaiende service.** Schrijf ze alleen met hetzelfde
-  atomaire schrijfpatroon plus `flock` als de applicatie zelf; overschrijf ze niet direct, want de
-  service kan er tegelijk naar schrijven.
-- **Anthropic-workspace spend-limits** zijn niet via een API te lezen of te zetten (gecontroleerd
-  tegen de docs op 26 augustus 2026); een spend-cap is handmatige attestatie, geen automatische
-  afdwinging.
-- **Controle van aanwezigheid van variabelen in een env-bestand.** Een naieve
-  `grep -o '^[A-Z_]*='` kan een vals negatief geven; controleer door het bestand echt te sourcen,
-  zonder de waarden te tonen.
+- **Shared JSON state files of a running service.** Write them only with the same atomic write
+  pattern plus `flock` that the application itself uses; never overwrite them directly, because the
+  service may write to them at the same time.
+- **Anthropic workspace spend limits** cannot be read or set through an API (checked against the
+  documentation on 26 August 2026); a spend cap is a manual attestation, not automatic enforcement.
+- **Checking that variables are present in an env file.** A naive `grep -o '^[A-Z_]*='` can give a
+  false negative; check by actually sourcing the file, without printing the values.

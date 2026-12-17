@@ -83,7 +83,7 @@ FastMCP upgrade that changes it fails CI. See [`compliance.md`](compliance.md) Â
 
 Nine tools, registered with `@mcp.tool` in `server.py`. Input schemas come from
 the Python signatures; descriptions are the docstrings; annotations come from
-`instructions.ANNOTATIONS`.
+`instructions.ANNOTATIONS` and display titles from `instructions.TITLES`.
 
 | Tool | Kind | Signature |
 |---|---|---|
@@ -101,11 +101,12 @@ Annotations travel with `tools/list` under the MCP wire names `readOnlyHint`,
 `destructiveHint`, `idempotentHint` and `openWorldHint` (Python code uses the
 SDK's snake_case attributes). A transport test asserts the wire form.
 
-FastMCP adds two derived fields to every tool in `tools/list`: a display `title`
-(for example `Soma Search`) and a generic `outputSchema` built from the return
-type, an open object, or for `soma_search` an object whose `result` is an array
-of objects. Neither describes the individual result fields;
-[`tools.md`](tools.md) does.
+Every tool carries a human-readable `title` from `instructions.TITLES` (for
+example `Search memory` for `soma_search`), as directory listings require; a test
+fails when a registered tool has none. FastMCP adds a generic `outputSchema`
+built from the return type, an open object, or for `soma_search` an object whose
+`result` is an array of objects. It does not describe the individual result
+fields; [`tools.md`](tools.md) does.
 
 ## 6. Results and errors
 
