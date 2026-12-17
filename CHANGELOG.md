@@ -11,6 +11,20 @@ the **MCP protocol revision** the server speaks.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-17
+
+**Stack:** SOMA MCP 0.3.1 · FastMCP `>=4.1.2,<5` · MCP Python SDK `>=2.3,<3` ·
+MCP protocol `2026-07-28`, plus the handshake revisions `2024-11-05` to
+`2025-11-25` negotiated by the SDK · Python 3.11 to 3.14.
+
+Upgrading from 0.3.0 needs no changes. From 0.2.x, follow
+[`docs/upgrading.md`](docs/upgrading.md).
+
+### Added
+
+- Every tool has a human-readable `title`, as directory listings require. Tool names, parameters and results are
+  unchanged.
+
 ### Changed
 
 - The `auth` extra now allows `py-key-value-aio` 0.5 (`>=0.4.6,<0.6`). The token store format on disk is unchanged
@@ -204,6 +218,7 @@ MCP protocol `2026-07-28`, plus the handshake revisions `2024-11-05` to
   [`docs/upgrading.md`](docs/upgrading.md),
   [ADR-003](docs/adr/003-mcp-sdk-v2-fastmcp4-upgrade.md).
 
-[Unreleased]: https://github.com/odbgrowth/soma-mcp/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/odbgrowth/soma-mcp/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/odbgrowth/soma-mcp/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/odbgrowth/soma-mcp/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/odbgrowth/soma-mcp/releases/tag/v0.2.0
