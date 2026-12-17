@@ -7,8 +7,10 @@ signature drift in a FastMCP upgrade) without network access.
 """
 
 import hashlib
+import json
 import logging
 import os
+import shutil
 import stat as stat_module
 from pathlib import Path
 
@@ -246,3 +248,74 @@ def test_store_directory_not_ours_but_private_continues(tmp_path, monkeypatch, c
     with caplog.at_level(logging.WARNING, logger="soma_mcp"):
         server._token_storage(_storage(tmp_path))
     assert "writable by this user and not by group or others, continuing" in caplog.text
+
+
+COLLECTION = "mcp-refresh-tokens"
+INFO_NAME = "S_mcp_refresh_tokens-9a3839fb-info.json"
+
+
+def _snapshot(root: Path) -> dict[str, tuple[bytes, int]]:
+    return {p.relative_to(root).as_posix(): (p.read_bytes(), p.stat().st_mtime_ns)
+            for p in root.rglob("*") if p.is_file()}
+
+
+@pytest.mark.anyio
+async def test_token_store_survives_moving_the_data_directory(tmp_path, caplog):
+    key = Fernet.generate_key()
+    old = tmp_path / "a"
+    new = tmp_path / "b"
+    store = server._token_storage(_storage(old, key))
+    await store.put(key="k", collection=COLLECTION, value={"refresh": "r"})
+
+    new.mkdir()
+    new_root = new / TOKEN_STORE_DIRNAME
+    shutil.move(old / TOKEN_STORE_DIRNAME, new_root)
+    with caplog.at_level(logging.WARNING, logger="soma_mcp"):
+        moved = server._token_storage(_storage(new, key))
+    assert await moved.get(key="k", collection=COLLECTION) == {"refresh": "r"}
+    recorded = json.loads((new_root / INFO_NAME).read_text())["directory"]
+    assert Path(recorded) == new_root.resolve() / INFO_NAME.removesuffix("-info.json")
+    assert "outdated OAuth collection info" in caplog.text
+
+
+@pytest.mark.anyio
+async def test_unmoved_token_store_is_left_untouched(tmp_path, caplog):
+    key = Fernet.generate_key()
+    store = server._token_storage(_storage(tmp_path, key))
+    await store.put(key="k", collection=COLLECTION, value={"refresh": "r"})
+    root = tmp_path / TOKEN_STORE_DIRNAME
+    before = _snapshot(root)
+    with caplog.at_level(logging.WARNING, logger="soma_mcp"):
+        again = server._token_storage(_storage(tmp_path, key))
+    assert await again.get(key="k", collection=COLLECTION) == {"refresh": "r"}
+    assert _snapshot(root) == before
+    assert "outdated" not in caplog.text
+
+
+@pytest.mark.anyio
+async def test_info_file_pointing_outside_the_store_is_replaced(tmp_path):
+    key = Fernet.generate_key()
+    store = server._token_storage(_storage(tmp_path, key))
+    await store.put(key="k", collection=COLLECTION, value={"refresh": "r"})
+    root = tmp_path / TOKEN_STORE_DIRNAME
+    info = root / INFO_NAME
+    data = json.loads(info.read_text())
+    data["directory"] = str(tmp_path / "elsewhere" / "collection")
+    info.write_text(json.dumps(data))
+
+    fresh = server._token_storage(_storage(tmp_path, key))
+    await fresh.put(key="k2", collection=COLLECTION, value={"refresh": "r2"})
+    assert await fresh.get(key="k", collection=COLLECTION) == {"refresh": "r"}
+    assert Path(json.loads(info.read_text())["directory"]) == \
+        root.resolve() / INFO_NAME.removesuffix("-info.json")
+
+
+def test_unreadable_info_file_is_left_in_place(tmp_path):
+    root = tmp_path / TOKEN_STORE_DIRNAME
+    root.mkdir(mode=0o700)
+    broken = root / "broken-info.json"
+    broken.write_text("{not json")
+    no_dir = root / "nodir-info.json"
+    no_dir.write_text(json.dumps({"directory": 5}))
+    server._drop_relocated_collection_info(root)
+    assert broken.read_text() == "{not json" and no_dir.exists()
