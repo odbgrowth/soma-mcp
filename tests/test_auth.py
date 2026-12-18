@@ -293,6 +293,22 @@ async def test_unmoved_token_store_is_left_untouched(tmp_path, caplog):
 
 
 @pytest.mark.anyio
+async def test_token_store_behind_a_symlink_is_left_untouched(tmp_path, caplog):
+    key = Fernet.generate_key()
+    (tmp_path / "real").mkdir()
+    (tmp_path / "link").symlink_to(tmp_path / "real")
+    store = server._token_storage(_storage(tmp_path / "link", key))
+    await store.put(key="k", collection=COLLECTION, value={"refresh": "r"})
+    root = tmp_path / "real" / TOKEN_STORE_DIRNAME
+    before = _snapshot(root)
+    with caplog.at_level(logging.WARNING, logger="soma_mcp"):
+        again = server._token_storage(_storage(tmp_path / "link", key))
+    assert await again.get(key="k", collection=COLLECTION) == {"refresh": "r"}
+    assert _snapshot(root) == before
+    assert "outdated" not in caplog.text
+
+
+@pytest.mark.anyio
 async def test_info_file_pointing_outside_the_store_is_replaced(tmp_path):
     key = Fernet.generate_key()
     store = server._token_storage(_storage(tmp_path, key))
