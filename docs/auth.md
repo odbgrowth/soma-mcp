@@ -78,7 +78,8 @@ together, and only with Auth0) SOMA passes:
   wrapped in `FernetEncryptionWrapper` with `MCP_STORAGE_ENCRYPTION_KEY`. One
   encrypted JSON file per entry; key and collection names go through FastMCP's
   V1 sanitization strategies, which replace unsafe characters and add a hash
-  suffix, so a URL-shaped client id never becomes a path.
+  suffix, so a URL-shaped client id never becomes a path. A moved data directory keeps
+  working: outdated collection info files are removed at startup (ADR-006).
 
 Generate the keys with
 `python -c "import secrets; print(secrets.token_urlsafe(48))"` (signing key) and

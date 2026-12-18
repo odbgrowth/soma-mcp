@@ -21,9 +21,11 @@ from __future__ import annotations
 
 import argparse
 import importlib.metadata
+import json
 import logging
 import os
 from collections.abc import Sequence
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from fastmcp import FastMCP
@@ -53,6 +55,7 @@ if TYPE_CHECKING:
 log = logging.getLogger("soma_mcp")
 
 SERVER_NAME = "SOMA"
+COLLECTION_INFO_SUFFIX = "-info.json"
 # FastMCP >= 4.2.5 announces listChanged/subscribe by default; the surface is fixed.
 SUBSCRIPTIONS_SETTING = "enable_subscriptions_listen"
 
@@ -137,6 +140,7 @@ def _token_storage(storage: TokenStorage) -> AsyncKeyValue:
         log.warning("Could not restrict %s to mode 0700; it belongs to this user or root, "
                     "is writable by this user and not by group or others, continuing.",
                     directory)
+    _drop_relocated_collection_info(directory)
     store = FileTreeStore(
         data_directory=directory,
         key_sanitization_strategy=FileTreeV1KeySanitizationStrategy(directory),
@@ -146,6 +150,34 @@ def _token_storage(storage: TokenStorage) -> AsyncKeyValue:
     # missing, so the client re-registers instead of the OAuth endpoints failing.
     # Everything this server writes is encrypted.
     return FernetEncryptionWrapper(key_value=store, fernet=fernet, raise_on_decryption_error=False)
+
+
+def _drop_relocated_collection_info(directory: Path) -> None:
+    """Delete collection info files that still point at the directory's old location.
+
+    FileTreeStore records each collection's absolute path in `<collection>-info.json`;
+    after the data directory moves, every read fails its path check. Upstream writes a
+    correct info file again when it is missing (ADR-006). Unreadable files stay.
+    """
+    resolved_root = directory.resolve()
+    removed: list[str] = []
+    for info in directory.glob(f"*{COLLECTION_INFO_SUFFIX}"):
+        if info.is_symlink() or not info.is_file():
+            continue
+        try:
+            recorded = json.loads(info.read_text(encoding="utf-8")).get("directory")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if not isinstance(recorded, str):
+            continue
+        expected = resolved_root / info.name.removesuffix(COLLECTION_INFO_SUFFIX)
+        if Path(recorded).resolve() != expected:
+            info.unlink(missing_ok=True)
+            removed.append(recorded)
+    if removed:
+        log.warning("Removed %d outdated OAuth collection info file(s) after the token store "
+                    "moved (for example %s); they are recreated on first use.",
+                    len(removed), removed[0])
 
 
 def _warn_on_legacy_token_store() -> None:
