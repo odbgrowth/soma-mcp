@@ -216,6 +216,49 @@ def test_floor_check_fails_on_a_mismatch_or_a_missing_package(tmp_path, monkeypa
     assert "no dependency floors found" in capsys.readouterr().err
 
 
+def test_floor_constraints_mode_outputs_sorted_pins_and_propagates_errors(
+    tmp_path, monkeypatch, capsys
+):
+    assert check_floors.cli(["--constraints"]) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "cryptography==50.0.2",
+        "fastmcp==4.1.2",
+        "mcp==2.3",
+        "py-key-value-aio==0.4.6",
+    ]
+
+    pyproject = _pyproject(
+        tmp_path,
+        '    "zeta>=1.2,<2",\n    "alpha>=0.9",',
+        '    "mid-pkg[extra]>=3.4.5,<4",',
+    )
+    assert check_floors.main(pyproject, constraints=True) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "alpha==0.9",
+        "mid-pkg==3.4.5",
+        "zeta==1.2",
+    ]
+
+    bad = _pyproject(tmp_path, '    "mcp==2.3.0",')
+    assert check_floors.main(bad, constraints=True) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "no >= floor" in captured.err
+
+    empty = _pyproject(tmp_path, "")
+    assert check_floors.main(empty, constraints=True) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "no dependency floors found" in captured.err
+
+    calls: list[bool] = []
+    monkeypatch.setattr(
+        check_floors, "main", lambda *, constraints=False: calls.append(constraints) or 7
+    )
+    assert check_floors.cli([]) == 7
+    assert calls == [False]
+
+
 # --- console entry point ---
 
 def test_cli_version_reports_the_whole_stack(capsys):

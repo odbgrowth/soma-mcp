@@ -111,11 +111,16 @@ jobs:
         run: python -m pip install -r .github/requirements-ci.txt
       # The oldest Python with the oldest versions pyproject.toml admits for
       # fastmcp, mcp, cryptography and py-key-value-aio. Proves the floors work.
+      # Pin the direct floors as constraints so a newer transitive sibling
+      # (such as mcp-types) cannot force a direct dependency off its floor.
       - name: Install at the declared floors
         run: |
+          python tools/check_floors.py --constraints > "$RUNNER_TEMP/floor-constraints.txt"
           uv venv --python "$(command -v python)" .venv-floor
-          uv pip install --python .venv-floor --resolution lowest-direct -e ".[auth]"
-          uv pip install --python .venv-floor "pytest>=8"
+          uv pip install --python .venv-floor --resolution lowest-direct \
+            --constraint "$RUNNER_TEMP/floor-constraints.txt" -e ".[auth]"
+          uv pip install --python .venv-floor \
+            --constraint "$RUNNER_TEMP/floor-constraints.txt" "pytest>=8"
           uv pip freeze --python .venv-floor --exclude-editable > floor-requirements.txt
       - name: Installed versions equal the declared floors
         run: .venv-floor/bin/python tools/check_floors.py
