@@ -14,6 +14,7 @@ No Auth0, no real SOMA data, no internet.
 
 from __future__ import annotations
 
+import importlib.metadata
 import json
 from typing import Any
 
@@ -25,6 +26,7 @@ from fastmcp.server.auth.providers.jwt import StaticTokenVerifier
 from mcp import Client as SDKClient
 from mcp.client.streamable_http import streamable_http_client
 from mcp.types.version import LATEST_HANDSHAKE_VERSION, LATEST_MODERN_VERSION
+from packaging.version import Version
 
 import soma_mcp
 from soma_mcp import server
@@ -52,17 +54,26 @@ def _payload(result: Any) -> Any:
     return data["result"] if set(data) == {"result"} else data
 
 
-# What FastMCP 4.1 advertises for SOMA, pinned so a FastMCP upgrade that changes
-# the wire surface fails here and the docs (specification.md §4) get updated.
-# Only tools are populated; prompts and resources list empty.
-CAPABILITIES = {
+# What FastMCP 4 + MCP SDK 2 advertise for SOMA, pinned so a FastMCP or MCP SDK
+# upgrade that changes the wire surface fails here and the docs
+# (specification.md §4) get updated. Only tools are populated; prompts and
+# resources list empty. MCP SDK 2.4 added `extensions` to the 2025-11-25 wire
+# schema, so the legacy handshake sieve preserves FastMCP's UI extension from
+# mcp >= 2.4 onward while mcp 2.3 still strips it.
+_LEGACY_EXTENSIONS = (
+    {"extensions": {"io.modelcontextprotocol/ui": {}}}
+    if Version(importlib.metadata.version("mcp")) >= Version("2.4")
+    else {}
+)
+CAPABILITIES: dict[str, dict[str, Any]] = {
     "auto": {"logging": {}, "prompts": {"listChanged": False},
              "resources": {"subscribe": False, "listChanged": False},
              "tools": {"listChanged": False},
              "extensions": {"io.modelcontextprotocol/ui": {}}},
     "legacy": {"logging": {}, "prompts": {"listChanged": True},
                "resources": {"subscribe": False, "listChanged": True},
-               "tools": {"listChanged": True}},
+               "tools": {"listChanged": True},
+               **_LEGACY_EXTENSIONS},
 }
 
 

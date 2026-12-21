@@ -73,11 +73,15 @@ surface is the same across the supported FastMCP range:
 | `prompts` | `listChanged: false` | `listChanged: true` | none (`prompts/list` is empty) |
 | `resources` | `subscribe: false`, `listChanged: false` | `subscribe: false`, `listChanged: true` | none (`resources/list` is empty) |
 | `logging` | `{}` | `{}` | FastMCP's log notifications; SOMA sends none |
-| `extensions` | `io.modelcontextprotocol/ui` | not applicable | FastMCP default; SOMA ships no UI |
+| `extensions` | `io.modelcontextprotocol/ui` | `io.modelcontextprotocol/ui` on MCP SDK `>=2.4`; omitted on `2.3` | FastMCP default; SOMA ships no UI |
 
+FastMCP always adds `io.modelcontextprotocol/ui` to `capabilities.extensions`:
+MCP SDK `2.3` strips it on the handshake era because its `2025-11-25` wire
+schema has no `extensions` field, whereas MCP SDK `2.4` and later preserve it.
 The tool set never changes at runtime, so no list-changed notification is sent.
 `completions` is not advertised. `tests/test_transport.py` pins this table, so a
-FastMCP upgrade that changes it fails CI. See [`compliance.md`](compliance.md) §3.
+FastMCP or MCP SDK upgrade that changes it fails CI. See
+[`compliance.md`](compliance.md) §3.
 
 ## 5. Tool surface
 

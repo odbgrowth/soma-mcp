@@ -1,21 +1,26 @@
 #!/usr/bin/env python3
 """Assert that the installed versions equal the floors pyproject.toml declares.
 
-    python tools/check_floors.py
+    python tools/check_floors.py                 # verify installed == declared floors
+    python tools/check_floors.py --constraints   # emit name==floor constraints
 
-Run in the dependency-floor CI job after `uv pip install --resolution
-lowest-direct`: printing the resolved versions is not proof, a mismatch must
-fail. Covers the runtime dependencies and the `auth` extra. Standard library
-only. A pyproject.toml without those two arrays, or an entry without a `>=`
-floor, is an error, so no dependency is ever skipped silently.
+Run in the dependency-floor CI job around `uv pip install --resolution
+lowest-direct`: `--constraints` pins every declared direct floor so a newer
+transitive sibling (such as `mcp-types`) cannot force a direct dependency off
+its floor, and the default mode asserts the resulting environment matches.
+Covers the runtime dependencies and the `auth` extra. Standard library only. A
+pyproject.toml without those two arrays, or an entry without a `>=` floor, is
+an error, so no dependency is ever skipped silently.
 """
 
 from __future__ import annotations
 
+import argparse
 import importlib.metadata
 import re
 import sys
 import tomllib
+from collections.abc import Sequence
 from pathlib import Path
 
 PYPROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
@@ -64,15 +69,26 @@ def release(version: str) -> tuple[int, ...]:
     return tuple(parts)
 
 
-def main(pyproject: Path = PYPROJECT) -> int:
+def _load_floors(pyproject: Path) -> dict[str, str] | None:
     try:
         floors = declared_floors(pyproject)
     except FloorError as exc:
         print(f"FAIL {exc}", file=sys.stderr)
-        return 1
+        return None
     if not floors:
         print(f"no dependency floors found in {pyproject}", file=sys.stderr)
+        return None
+    return floors
+
+
+def main(pyproject: Path = PYPROJECT, *, constraints: bool = False) -> int:
+    floors = _load_floors(pyproject)
+    if floors is None:
         return 1
+    if constraints:
+        for name, floor in sorted(floors.items()):
+            print(f"{name}=={floor}")
+        return 0
     failed = False
     for name, floor in sorted(floors.items()):
         try:
@@ -87,5 +103,16 @@ def main(pyproject: Path = PYPROJECT) -> int:
     return 1 if failed else 0
 
 
+def cli(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__,
+                                     formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument(
+        "--constraints", action="store_true",
+        help="print sorted name==floor constraints instead of checking installed packages",
+    )
+    args = parser.parse_args(argv)
+    return main(constraints=bool(args.constraints))
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(cli())
