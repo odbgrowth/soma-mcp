@@ -18,7 +18,7 @@ delivery:
   production_branch: main
   automatic_production_deploy: false
   verify: .devflows/verify
-  merge_requires_onno_approval: true
+  merge_requires_onno_approval: true  # standing approval: "Merge on green" in AGENTS.md
   production_requires_onno_approval: true
 agents:
   shared_instructions: AGENTS.md

@@ -14,8 +14,34 @@ Read it for non-trivial work.
 - Protocol, authentication, storage, or trust-boundary changes require an ADR and explicit
   Onno approval.
 - Run `.devflows/verify` before handoff. Commits stage explicit paths and PRs start draft.
-- Merge, package publication, and production deployment require separate explicit Onno
-  approval. Release tags follow `RELEASE.md`; creating one also requires that approval.
+- Package publication and production deployment require separate explicit Onno approval.
+  Merging follows "Merge on green" below. Release tags follow `RELEASE.md`; creating one also requires that approval.
+
+### Merge on green
+
+Standing approval from Onno (24 December 2026): the session that owns a PR branch merges the PR
+into `main` without asking once everything is green, and reports it afterwards. Delegated workers
+never merge. Check every condition right before the merge, on the current head commit:
+
+1. The PR targets `main`, is not a draft, and the merging session owns its branch.
+2. Every check has completed and none failed or was cancelled. Require success for every check that
+   `main` requires.
+3. The Codex review has finished on this head without findings, or every finding is answered and
+   resolved. After a push, request a new round with `@codex review`.
+4. No review thread is unresolved, there is no conflict, and the branch is not behind `main`.
+5. Squash-merge with the head sha as a lock:
+   `gh api -X PUT repos/odbgrowth/soma-mcp/pulls/<number>/merge -f merge_method=squash -f sha=<head-sha>`.
+   Do not use GitHub auto-merge.
+
+These still need a fresh approval for that exact PR:
+
+- a PR that prepares a release or changes package publication;
+- a PR that changes agent instructions or guards: `AGENTS.md`, `CLAUDE.md`, `PROJECT.yaml`,
+  `docs/agent-roles.md`, `.github/`, `.devflows/`, `.claude/`, `.codex/`, `.agents/`;
+- a PR that changes an ADR, or implements an architecture change Onno has not accepted;
+- a PR on hold, or with a merge window or dependency that has not passed.
+
+Codex sessions keep asking before every merge while `.codex/rules/` requires it.
 
 Roles: orchestrator coordinates; architect proposes ADRs; developer implements on a
 feature branch; reviewer performs an independent read-only review; tester validates;
