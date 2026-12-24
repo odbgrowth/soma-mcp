@@ -95,14 +95,15 @@ by check name:
 - `Package (build, twine, clean wheel)`
 - `Integration (official MCP conformance suite)`
 
-A red job is fixed, never skipped.
+The `main` ruleset requires two checks that collect these jobs: `test` (every
+job except security) and `audit` (security). A red job is fixed, never skipped.
 
 **Coverage.** The threshold in `pyproject.toml` (`fail_under`) only moves up. A
 PR that lowers it states why in its description and needs explicit approval.
 
 ## 5. Merge (Onno approval required)
 
-Squash or merge per the repository settings once approved. Then update your
+Squash once approved. Then update your
 local `main`:
 
 ```bash
@@ -314,14 +315,13 @@ That job needs its own ADR and approval before it is added.
 Configure these in GitHub (Settings → Rules / Environments / Code security);
 this repository cannot enforce them.
 
-**`main` (configured 2026-10-13, ruleset "Main protection"):**
+**`main` (ruleset "ODB standaard", the same in every ODB repository):**
 
-- Required status checks: the nine check names in §4 (source: GitHub Actions),
-  with "require branches to be up to date". A pull request that renames, adds
-  or removes a CI job updates this list in the same change window: a renamed
-  job leaves every pull request waiting on a check that never reports. Pull
-  requests required, unresolved review threads block the merge, force pushes
-  and deletions blocked, no bypass actors.
+- Required status checks: `test` and `audit` (source: GitHub Actions). A new CI
+  job goes into the `needs` of one of them; `tests/test_release.py` checks that.
+  Branches do not have to be up to date. Pull requests required, squash merges
+  only, unresolved review threads block the merge, force pushes and deletions
+  blocked, no bypass actors.
 - Required approvals: GitHub never lets a pull request's author approve it.
   While agents open pull requests under the repository owner's account, an
   approval count above zero blocks every such PR; the merge gate is then Onno's
