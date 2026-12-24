@@ -67,9 +67,6 @@ jobs:
           fi
 
   tests:
-    # Keep every job's check name stable: the main ruleset requires all nine by
-    # name (RELEASE.md §4), "Python 3.11" ... "Python 3.14" included. A renamed
-    # job leaves pull requests waiting on a check that never reports.
     name: Python ${{ matrix.python-version }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -271,3 +268,24 @@ jobs:
       - name: Server log
         if: always()
         run: cat "$RUNNER_TEMP/soma-mcp.log"
+
+  # The main ruleset (RELEASE.md §4) requires the checks `test` and `audit`.
+  # Keep both names: a renamed job leaves pull requests waiting forever.
+  test:
+    needs: [quality, tests, dependency-floor, package, conformance]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps: &all-green
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e 'length > 0 and all(.[]; .result == "success")' <<< "$NEEDS" > /dev/null
+
+  audit:
+    needs: [security]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps: *all-green
