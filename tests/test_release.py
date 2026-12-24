@@ -333,6 +333,20 @@ def _ci_job(name: str) -> str:
     return match.group(1)
 
 
+def test_every_ci_job_is_covered_by_a_required_check():
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    jobs = set(re.findall(r"^  ([a-z-]+):$", workflow.split("\njobs:\n")[1], re.MULTILINE))
+    covered: set[str] = set()
+    for gate in ("test", "audit"):
+        body = _ci_job(gate)
+        assert "    if: always()\n" in body, gate
+        assert "    name:" not in body, gate
+        needs = re.search(r"^    needs: \[(.+)\]$", body, re.MULTILINE)
+        assert needs, gate
+        covered |= set(needs[1].split(", "))
+    assert covered == jobs - {"test", "audit"}
+
+
 def _minor(version: str) -> tuple[int, int]:
     major, minor = version.split(".")[:2]
     return int(major), int(minor)

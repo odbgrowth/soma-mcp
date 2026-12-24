@@ -17,5 +17,7 @@
 - Delete requires explicit orchestrator approval.
 - Architecture requires an ADR and explicit Onno approval.
 - Commit, push and draft PR use the guarded devflow and an explicit confirmation.
-- Merge, production environment sync, production deploy and rollback each require a
-  new exact Onno approval. A previous or general approval never carries over.
+- Production environment sync, production deploy and rollback each require a new exact
+  Onno approval. A previous or general approval never carries over.
+- Merging a PR into `main` follows "Merge on green" in `AGENTS.md`: the standing approval
+  when all its conditions hold, otherwise a new exact Onno approval for that PR.
