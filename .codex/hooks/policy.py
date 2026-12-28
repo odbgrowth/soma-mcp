@@ -141,7 +141,7 @@ def response(payload: dict[str, Any]) -> dict[str, Any] | None:
             "hookSpecificOutput": {
                 "hookEventName": "SessionStart",
                 "additionalContext": (
-                    "Read AGENTS.md, PROJECT.yaml, CURRENT_TASK.md, ARCHITECTURE.md, "
+                    "Read AGENTS.md, PROJECT.yaml, STATUS.md, ARCHITECTURE.md, "
                     "and DECISIONS.md before non-trivial work. Use a dedicated task "
                     "branch/worktree. Never read secret values. Architecture, merge, "
                     "environment sync, and production each require their documented approval."

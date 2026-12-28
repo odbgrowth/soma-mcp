@@ -1,4 +1,4 @@
-# Current task
+# Status
 
 No task in progress. The next task starts from `main` with its own entry here.
 
